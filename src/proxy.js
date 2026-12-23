@@ -42,6 +42,26 @@ function callUpstream(payload) {
 const MAX_OUTPUT_TOKENS = Number(process.env.MAX_OUTPUT_TOKENS) || 16000;
 const MAX_N = 4;
 
+// Chỉ cho phép 2 model này chuyển tiếp sang OpenAI; giá trị khác bị bỏ qua.
+const ALLOWED_MODELS = ['gpt-6.1-terra', 'gpt-6-luna'];
+const ALLOWED_REASONING_EFFORTS = ['none', 'low', 'medium', 'high'];
+const DEFAULT_MODEL = 'gpt-6-luna';
+const DEFAULT_REASONING_EFFORT = 'none';
+
+// Lấy chuỗi đã trim; kiểu khác (số, object…) coi như client không gửi.
+function readText(value) {
+  return typeof value === 'string' ? value.trim() : '';
+}
+
+// Ưu tiên giá trị client nếu nằm trong danh sách; không có / không hợp lệ thì lấy mặc định (Cài đặt, rồi hằng số).
+function pickAllowed(candidates, allowed, fallback) {
+  for (const candidate of candidates) {
+    const value = readText(candidate);
+    if (allowed.includes(value)) return value;
+  }
+  return fallback;
+}
+
 function createProxyRouter(store) {
   const router = express.Router();
   const inflight = new Map(); // keyId -> $ đã giữ chỗ cho các request đang chạy
@@ -85,11 +105,19 @@ function createProxyRouter(store) {
       return oaError(res, 400, 'Streaming is not supported by this endpoint.', 'invalid_request_error', 'stream_not_supported');
     }
 
-    // Ép model và reasoning effort theo Cài đặt, bất kể client gửi gì.
-    const { model, reasoningEffort } = store.data.settings;
-    const payload = { ...body, model };
-    if (reasoningEffort) payload.reasoning_effort = reasoningEffort;
-    else delete payload.reasoning_effort;
+    // Nhận model / reasoning từ client (OpenAI: model, reasoning_effort; thêm alias camelCase).
+    // Thiếu hoặc không thuộc danh sách cho phép → dùng Cài đặt nếu hợp lệ, không thì hằng số mặc định.
+    const settings = store.data.settings;
+    const model = pickAllowed([body.model, body.modelName, settings.model], ALLOWED_MODELS, DEFAULT_MODEL);
+    const reasoningEffort = pickAllowed(
+      [body.reasoning_effort, body.reasoningEffort, settings.reasoningEffort],
+      ALLOWED_REASONING_EFFORTS,
+      DEFAULT_REASONING_EFFORT
+    );
+    const payload = { ...body, model, reasoning_effort: reasoningEffort };
+    // OpenAI chỉ nhận snake_case; xoá alias để không gửi field lạ.
+    delete payload.modelName;
+    delete payload.reasoningEffort;
     // Tham số làm tăng chi phí: giới hạn trần, bỏ service_tier (giá khác bảng giá đã cấu hình).
     const n = Math.min(Math.max(1, Math.floor(Number(body.n)) || 1), MAX_N);
     const maxOut = Math.min(Math.floor(Number(body.max_completion_tokens || body.max_tokens)) || MAX_OUTPUT_TOKENS, MAX_OUTPUT_TOKENS);

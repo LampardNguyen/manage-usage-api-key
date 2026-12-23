@@ -2,6 +2,10 @@
 
 Mỗi ngày một mục `## YYYY-MM-DD`, mục mới nhất ở trên đầu.
 
+## 2026-12-22
+
+- Proxy nhận `model` và `reasoningEffort` từ client: model chỉ `gpt-6.1-terra` / `gpt-6-luna`, reasoning chỉ `none` / `low` / `medium` / `high`; thiếu hoặc không hợp lệ thì dùng mặc định trong Cài đặt.
+
 ## 2026-11-13
 
 - Phát hành bản đầu (1.0.0): proxy `POST /v1/chat/completions` tương thích OpenAI, cấp key con `sk-tg-…` có giới hạn $.

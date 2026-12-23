@@ -16,7 +16,10 @@ Endpoint duy nhất cho App A, tương thích format OpenAI. App chỉ đổi ba
    - `disabled` → 403 `key_disabled`
    - `store.isOverLimit(key)` → ghi log, 429 `quota_exceeded` ([[tinh-chi-phi-va-gioi-han]])
 3. Body không phải object → 400 `invalid_body`; `stream: true` → 400 `stream_not_supported`.
-4. Ghi đè: `model = settings.model`; `reasoning_effort = settings.reasoningEffort`, nếu rỗng thì **xoá** khỏi payload.
+4. Nhận `model` / `modelName` và `reasoning_effort` / `reasoningEffort` từ client.
+   Model phải thuộc `[gpt-6.1-terra, gpt-6-luna]`; reasoning thuộc `[none, low, medium, high]`.
+   Thiếu hoặc không hợp lệ → dùng Cài đặt nếu hợp lệ, không thì `gpt-6-luna` / `none`.
+   Payload gửi OpenAI luôn có `model` và `reasoning_effort` (xoá alias camelCase).
 5. `callUpstream` gửi tới `${OPENAI_BASE_URL}/chat/completions` bằng key chung, timeout `UPSTREAM_TIMEOUT_SEC`.
    Lỗi mạng/timeout → log + 502 `upstream_error`.
 6. Nếu HTTP 200 và có `usage`:

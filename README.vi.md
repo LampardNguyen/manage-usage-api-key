@@ -10,7 +10,7 @@ App A ──(sk-tg-…)──▶ https://your-domain.example/openai-custom/v1/ch
 ```
 
 - Tương thích OpenAI: App A chỉ đổi **base URL** và **API key**, request/response giữ nguyên format.
-- **Luôn ghi đè** `model` (mặc định `gpt-6-luna`) và `reasoning_effort` (mặc định `none`) theo Cài đặt, bất kể client gửi gì.
+- Client gửi được `model` (`gpt-6.1-terra` hoặc `gpt-6-luna`) và `reasoning_effort` / `reasoningEffort` (`none`, `low`, `medium`, `high`). Thiếu hoặc không hợp lệ thì dùng mặc định trong Cài đặt (`gpt-6-luna`, `none`).
 - Chỉ mở `POST /v1/chat/completions`, **không hỗ trợ streaming**. Path khác trả 404.
 - Token lấy từ trường `usage` OpenAI trả về (chính xác). $ = token × giá trong Cài đặt (ước tính).
 - Không có chu kỳ reset: bộ đếm cộng dồn tới khi bạn bấm **Reset bộ đếm** cho từng key.
@@ -93,7 +93,7 @@ Dùng SDK OpenAI: `baseURL = "https://your-domain.example/openai-custom/v1"`, `a
 - **Chi tiết key**: $ và token từ lần reset gần nhất + tổng trọn đời, biểu đồ 31 ngày, sửa tên/giới hạn,
   **Reset bộ đếm**, **Khoá/Mở khoá**, **Xoá**, 50 request gần nhất.
 - **Nhật ký**: 5.000 request gần nhất (token, $, thời gian xử lý, lỗi) và các thao tác quản trị.
-- **Cài đặt**: model, reasoning effort (bỏ trống = không gửi), giá model. Đổi giá sẽ tính lại $ cho mọi token đã ghi nhận.
+- **Cài đặt**: model và reasoning effort mặc định (khi client không gửi hoặc gửi giá trị không hợp lệ), giá model. Đổi giá sẽ tính lại $ cho mọi token đã ghi nhận.
 
 Server chỉ lưu **hash** của key con — lộ file `data/db.json` cũng không lấy lại được key.
 
@@ -112,7 +112,7 @@ Nội dung chứa `FAIL` → mock trả lỗi 400; chứa `CACHE` → mock trả
 ```
 src/
   server.js   Ghép các phần, phục vụ UI, ghi dữ liệu khi tắt
-  proxy.js    POST /v1/chat/completions: kiểm tra key con, ghi đè model, gọi OpenAI, đếm token
+  proxy.js    POST /v1/chat/completions: kiểm tra key con, nhận model/reasoning từ client, gọi OpenAI, đếm token
   admin.js    API trang quản trị: đăng nhập, key con, nhật ký, cài đặt
   store.js    Dữ liệu (file JSON, ghi gom mỗi 2 giây), tính $
   config.js   Đọc .env

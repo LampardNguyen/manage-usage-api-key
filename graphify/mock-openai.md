@@ -15,7 +15,7 @@ Server giả lập `POST /v1/chat/completions` để chạy thử proxy mà khô
 - Trả `usage`: `prompt_tokens = 1000 + độ dài text`, `completion_tokens = 400`,
   `cached_tokens = 500` nếu text chứa `CACHE`.
 - Message cuối là mảng JSON chuỗi → trả mảng cùng độ dài, mỗi phần tử thêm `[dịch]`.
-- In ra console `model` và `reasoning_effort` nhận được → kiểm tra việc ghi đè.
+- In ra console `model` và `reasoning_effort` nhận được → kiểm tra giá trị proxy chuyển tiếp từ client hoặc mặc định.
 
 ## Phụ thuộc
 

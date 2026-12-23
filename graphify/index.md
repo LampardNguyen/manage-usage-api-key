@@ -9,7 +9,7 @@ Thêm/xoá note thì cập nhật danh sách dưới đây trong cùng commit.
 
 ## Luồng proxy (phía App A)
 
-- [[proxy-chat-completions]] — `POST /v1/chat/completions`: kiểm tra key, ghi đè model, gọi OpenAI, đếm token
+- [[proxy-chat-completions]] — `POST /v1/chat/completions`: kiểm tra key, nhận model/reasoning từ client, gọi OpenAI, đếm token
 - [[tinh-chi-phi-va-gioi-han]] — công thức $, khi nào bị chặn 429, trạng thái key
 
 ## Dữ liệu

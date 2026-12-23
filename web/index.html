@@ -95,7 +95,10 @@
           <div class="card small">
             <b>Cách App A gọi:</b> base URL <span class="mono" x-text="location.origin + state.endpoint"></span>,
             endpoint <span class="mono">POST /chat/completions</span>, header <span class="mono">Authorization: Bearer sk-tg-…</span>.
-            Model và reasoning effort luôn bị ghi đè theo Cài đặt. Không hỗ trợ streaming.
+            Client gửi được <span class="mono">model</span> (<span class="mono">gpt-6.1-terra</span>, <span class="mono">gpt-6-luna</span>)
+            và <span class="mono">reasoning_effort</span> / <span class="mono">reasoningEffort</span>
+            (<span class="mono">none</span>, <span class="mono">low</span>, <span class="mono">medium</span>, <span class="mono">high</span>).
+            Thiếu hoặc không hợp lệ thì dùng mặc định trong Cài đặt. Không hỗ trợ streaming.
           </div>
         </section>
 
@@ -276,11 +279,13 @@
           <template x-if="settingsForm">
             <form @submit.prevent="saveSettings()">
               <div class="card">
-                <h3>Model (luôn ghi đè request của client)</h3>
+                <h3>Model mặc định (khi client không gửi hoặc gửi giá trị không hợp lệ)</h3>
+                <p class="muted small">Model chỉ nhận <span class="mono">gpt-6.1-terra</span> hoặc <span class="mono">gpt-6-luna</span>.
+                  Reasoning effort chỉ nhận <span class="mono">none</span>, <span class="mono">low</span>, <span class="mono">medium</span>, <span class="mono">high</span>.</p>
                 <div class="form-grid">
                   <label>Model <input class="mono" x-model="settingsForm.model" required></label>
                   <label>Reasoning effort
-                    <input class="mono" x-model="settingsForm.reasoningEffort" placeholder="bỏ trống = không gửi">
+                    <input class="mono" x-model="settingsForm.reasoningEffort" placeholder="mặc định: none">
                   </label>
                 </div>
               </div>

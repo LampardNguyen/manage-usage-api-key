@@ -16,8 +16,9 @@ App A ──(sk-tg-…)──▶ https://your-domain.example/openai-custom/v1/ch
 
 - **OpenAI-compatible** — clients only change the **base URL** and **API key**; request/response format is unchanged.
 - **Per-key USD limits** — cost is estimated from the `usage` field OpenAI returns × the prices you configure.
-- **Forced model settings** — `model` (default `gpt-6-luna`) and `reasoning_effort` (default `none`) are always
-  overridden from Settings, whatever the client sends.
+- **Client model settings** — clients may send `model` (`gpt-6.1-terra` or `gpt-6-luna`) and
+  `reasoning_effort` / `reasoningEffort` (`none`, `low`, `medium`, `high`). Missing or invalid values
+  fall back to Settings (defaults `gpt-6-luna`, `none`).
 - **Admin UI** — create / lock / reset / delete keys, 31-day usage chart, request log, audit log. No build step
   (plain HTML + Alpine.js).
 - **Hashed keys** — only a hash of each sub-key is stored; leaking `data/db.json` does not reveal the keys.
@@ -125,7 +126,7 @@ A message containing `FAIL` makes the mock return 400; `CACHE` makes it return 5
 ```
 src/
   server.js   Wires everything together, serves the UI, flushes data on shutdown
-  proxy.js    POST /v1/chat/completions: check sub-key, override model, call OpenAI, count tokens
+  proxy.js    POST /v1/chat/completions: check sub-key, accept client model/reasoning, call OpenAI, count tokens
   admin.js    Admin API: login, sub-keys, logs, settings
   store.js    Data store (JSON file, batched writes every 2 s), cost calculation
   config.js   Reads .env
